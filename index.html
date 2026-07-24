@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabaré Analytics 🍻</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+  
+  :root {
+    --bg: #0f0e13;
+    --surface: #1a1825;
+    --surface2: #232133;
+    --accent: #ff6b9d;
+    --accent2: #c084fc;
+    --accent3: #fbbf24;
+    --green: #34d399;
+    --cyan: #22d3ee;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --gradient: linear-gradient(135deg, #ff6b9d, #c084fc, #22d3ee);
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  
+  .banner {
+    position: relative;
+    padding: 80px 20px 60px;
+    text-align: center;
+    background: linear-gradient(180deg, #1a1825 0%, var(--bg) 100%);
+    overflow: hidden;
+  }
+  .banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,107,157,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .banner h1 {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 900;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.03em;
+    position: relative;
+  }
+  .banner p {
+    color: var(--text2);
+    font-size: 1.1rem;
+    margin-top: 12px;
+    font-weight: 300;
+    position: relative;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+  }
+  .banner .periodo {
+    margin-top: 8px;
+    color: var(--accent3);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+  
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: -40px auto 40px;
+    position: relative;
+    z-index: 2;
+    max-width: 1000px;
+    padding: 0 20px;
+  }
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    transition: transform .2s, border-color .2s;
+  }
+  .hero-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent2);
+  }
+  .hero-card .number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-card .label {
+    font-size: 0.75rem;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .hero-card .sub {
+    font-size: 0.7rem;
+    color: var(--text2);
+    margin-top: 2px;
+    opacity: 0.7;
+  }
+  
+  .section {
+    margin-bottom: 40px;
+  }
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .emoji {
+    font-size: 1.5rem;
+  }
+  
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .card canvas { max-height: 320px; }
+  
+  .ranking-list { list-style: none; }
+  .ranking-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .ranking-item:last-child { border: none; }
+  .rank-pos {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .rank-1 { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1825; }
+  .rank-2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #1a1825; }
+  .rank-3 { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; }
+  .rank-n { background: var(--surface2); color: var(--text2); }
+  
+  .rank-name { font-weight: 600; flex: 1; font-size: 0.9rem; }
+  .rank-value { color: var(--text2); font-size: 0.85rem; font-weight: 300; }
+  .rank-bar-wrap { flex: 0 0 100px; height: 6px; background: var(--surface2); border-radius: 3px; margin-left: 12px; overflow: hidden; }
+  .rank-bar { height: 100%; border-radius: 3px; background: var(--gradient); transition: width 1s ease; }
+  .rank-badge {
+    font-size: 0.65rem;
+    color: var(--accent3);
+    margin-left: 6px;
+    font-weight: 600;
+  }
+  
+  .zueira-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .fun-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .fun-fact {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color .2s;
+  }
+  .fun-fact:hover { border-color: var(--accent2); }
+  .fun-fact .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .fun-fact .highlight {
+    font-size: 1.6rem;
+    font-weight: 800;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .fun-fact p {
+    color: var(--text2);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  
+  .word-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    justify-content: center;
+    padding: 20px 0;
+    line-height: 1.8;
+  }
+  .word-cloud span {
+    display: inline-block;
+    transition: transform .15s, color .15s;
+    cursor: default;
+  }
+  .word-cloud span:hover { transform: scale(1.1); }
+  
+  .footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--text2);
+    font-size: 0.8rem;
+    border-top: 1px solid rgba(255,255,255,.04);
+    margin-top: 20px;
+  }
+  
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .hero-grid { grid-template-columns: repeat(3, 1fr); }
+    .hero-card .number { font-size: 1.3rem; }
+    .container { padding: 0 12px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <h1>🍻 Cabaré Analytics</h1>
+  <p>3,7 anos de zoeira, fofoca, áudio de 3 minutos e print que nunca devia ter sido tirado</p>
+  <div class="periodo">📅 NOV 2022 — JUL 2026</div>
+</div>
+
+<div class="hero-grid" id="hero"></div>
+
+<div class="container">
+
+  <div class="section">
+    <h2 class="section-title"><span class="emoji">🎙️</span> Ranking dos Falantes</h2>
+    <div class="grid-2">
+      <div class="card">
+        <canvas id="rankingChart"></canvas>
+      </div>
+      <div class="card">
+        <h3>🏆 Quem mais fala (e quem só existe)</h3>
+        <ul class="ranking-list" id="rankingList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span class="emoji">📅</span> Quando o Cabaré pega fogo</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>📆 Dia da Semana</h3>
+        <canvas id="dayChart"></canvas>
+      </div>
+      <div class="card">
+        <h3>⏰ Horário de Atividade</h3>
+        <canvas id="hourChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span class="emoji">📈</span> Evolução da Bagunça</h2>
+    <div class="card">
+      <canvas id="monthChart" style="height:300px;"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span class="emoji">🔍</span> Curiosidades & Zoera</h2>
+    <div class="fun-facts" id="funFacts"></div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span class="emoji">💬</span> O Vocabulário do Cabaré</h2>
+    <div class="card">
+      <div class="word-cloud" id="wordCloud"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title"><span class="emoji">📊</span> Mais Rankings</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>📸 Enxurrada de Mídia</h3>
+        <ul class="ranking-list" id="mediaList"></ul>
+      </div>
+      <div class="card">
+        <h3>🌙 Madrugueiros (0h-5h)</h3>
+        <ul class="ranking-list" id="lateList"></ul>
+      </div>
+      <div class="card">
+        <h3>📝 Quem mais escreve</h3>
+        <ul class="ranking-list" id="lengthList"></ul>
+      </div>
+      <div class="card">
+        <h3>⚡ Spam King (msgs seguidas)</h3>
+        <ul class="ranking-list" id="spamList"></ul>
+      </div>
+      <div class="card">
+        <h3>🌅 Acorda e Fala</h3>
+        <ul class="ranking-list" id="firstList"></ul>
+      </div>
+      <div class="card">
+        <h3>🌙 Matador de Assunto</h3>
+        <ul class="ranking-list" id="lastList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h3>🔊 Puxador de Conversa</h3>
+        <p style="font-size:0.8rem;color:var(--text2);margin-bottom:12px;">Quem mais provoca resposta rápida nos outros</p>
+        <ul class="ranking-list" id="convStartList"></ul>
+      </div>
+      <div class="card">
+        <h3>🔥 Dia Mais Insano</h3>
+        <div id="mostActiveDay" style="text-align:center;padding:20px 0;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  🍻 Feito com carinho (e dados) pelo seu amigo Hermes • Cabaré Analytics™
+</div>
+
+<script>
+const STATS = {"total_messages": 335155, "total_participants": 14, "first_date": "15/11/2022", "last_date": "24/07/2026", "days_span": 1347, "years_span": 3.7, "total_days": 1344, "top_talkers": [["Luan Wiebusch", 68222], ["Jeferson", 68138], ["Thiago", 44802], ["Dionisio", 44531], ["Gabriel Graeff", 32667], ["Gustavo", 30715], ["Felipe", 29307], ["Vini Bergmann", 7475], ["Thales", 6040], ["Marcos Souza", 3243], ["Gabriel", 8], ["Paula Beatriz", 4], ["Sidi Júnior", 2], ["Gian", 1]], "day_stats": [["Segunda", 56335], ["Terça", 51225], ["Quarta", 56096], ["Quinta", 51719], ["Sexta", 52978], ["Sábado", 35306], ["Domingo", 31496]], "hours_activity": [6545, 2226, 894, 295, 216, 365, 933, 2645, 6270, 10911, 16202, 27040, 30210, 23862, 14448, 19175, 21742, 24558, 28232, 22413, 20780, 22897, 19227, 13069], "month_labels": ["2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07"], "month_values": [4523, 8773, 12242, 7368, 13160, 8644, 9107, 14200, 14486, 13057, 11607, 10286, 11395, 10103, 6836, 5575, 7211, 6125, 9621, 6141, 5172, 3512, 4031, 5123, 5207, 5402, 3038, 7058, 5638, 7833, 5635, 5855, 6241, 4662, 3749, 4640, 4396, 5351, 3218, 3286, 7227, 10911, 12414, 8780, 6316], "most_active_day": ["2025-07-28", 1483], "top_words": [["tem", 10744], ["cara", 6979], ["kkkkkkkkkkkkk", 5755], ["vou", 5438], ["acho", 4678], ["tava", 4185], ["sei", 3986], ["bom", 3973], ["era", 3904], ["esse", 3726], ["nem", 3618], ["ainda", 3233], ["fazer", 3113], ["foda", 3083], ["thiago", 2942], ["ver", 2874], ["essa", 2788], ["tinha", 2732], ["faz", 2458], ["https", 2421], ["quem", 2420], ["bah", 2404], ["pro", 2376], ["agora", 2352], ["luan", 2334], ["agr", 2331], ["mensagem", 2314], ["dia", 2284], ["boa", 2267], ["tenho", 2260]], "media_ranking": [["Luan Wiebusch", 6235], ["Dionisio", 4308], ["Felipe", 3217], ["Thiago", 2821], ["Gabriel Graeff", 2646], ["Gustavo", 2598], ["Jeferson", 2089], ["Vini Bergmann", 856], ["Thales", 472], ["Marcos Souza", 249]], "total_media": 25458, "avg_length": [["Thales", 39.6], ["Sidi Júnior", 36.5], ["Gabriel", 30.6], ["Marcos Souza", 27.5], ["Luan Wiebusch", 27.2], ["Paula Beatriz", 27.2], ["Dionisio", 25.7], ["Gabriel Graeff", 25.1], ["Gustavo", 24.3], ["Vini Bergmann", 23.2], ["Jeferson", 23.1], ["Thiago", 20.0], ["Felipe", 16.2], ["Gian", 13.0]], "days_active": [["Jeferson", 1331], ["Luan Wiebusch", 1328], ["Dionisio", 1301], ["Thiago", 1296], ["Gabriel Graeff", 1240], ["Gustavo", 1199], ["Felipe", 1198], ["Thales", 939], ["Vini Bergmann", 856], ["Marcos Souza", 425], ["Gian", 1], ["Paula Beatriz", 1], ["Gabriel", 1], ["Sidi Júnior", 1]], "late_night": [["Jeferson", 3142], ["Luan Wiebusch", 1526], ["Thiago", 1469], ["Gabriel Graeff", 1133], ["Dionisio", 848], ["Gustavo", 408], ["Felipe", 370], ["Vini Bergmann", 352], ["Marcos Souza", 145], ["Thales", 138]], "weekend_count": 66802, "weekday_count": 268353, "first_to_speak": [["Luan Wiebusch", 330], ["Jeferson", 257], ["Dionisio", 213], ["Thiago", 150], ["Gabriel Graeff", 114], ["Gustavo", 103], ["Felipe", 76], ["Thales", 63], ["Vini Bergmann", 23], ["Marcos Souza", 15]], "last_to_speak": [["Jeferson", 288], ["Luan Wiebusch", 258], ["Dionisio", 171], ["Thiago", 154], ["Gustavo", 129], ["Gabriel Graeff", 115], ["Felipe", 110], ["Vini Bergmann", 50], ["Thales", 49], ["Marcos Souza", 19]], "total_chars": 7321725, "words_per_participant": [["Luan Wiebusch", 316610], ["Jeferson", 292352], ["Dionisio", 197161], ["Thiago", 168195], ["Gabriel Graeff", 141156], ["Gustavo", 133904], ["Felipe", 80104], ["Thales", 41702], ["Vini Bergmann", 28771], ["Marcos Souza", 14849], ["Gabriel", 50], ["Paula Beatriz", 19], ["Sidi Júnior", 12], ["Gian", 2]], "conversation_starter": [["Luan Wiebusch", 25812], ["Jeferson", 23392], ["Thiago", 19990], ["Dionisio", 19069], ["Gabriel Graeff", 14640], ["Gustavo", 13426], ["Felipe", 10920], ["Vini Bergmann", 3894], ["Thales", 3298], ["Marcos Souza", 1449]], "consecutive_spam": [["Dionisio", 47], ["Jeferson", 34], ["Luan Wiebusch", 27], ["Thiago", 20], ["Gabriel Graeff", 15], ["Gustavo", 15], ["Felipe", 13], ["Marcos Souza", 11], ["Vini Bergmann", 10], ["Gabriel", 8]], "top_emoji_per_person": {"Jeferson": [["😂", 2232], ["😅", 60], ["🤣", 60]], "Gustavo": [["🏻", 37], ["🤡", 29], ["️", 26]], "Gabriel Graeff": [["💀", 18], ["🏻", 17], ["😂", 15]], "Thiago": [["🏻", 27], ["🫶", 20], ["️", 14]], "Vini Bergmann": [["😂", 59], ["🏻", 21], ["👍", 17]], "Dionisio": [["️", 120], ["🏼", 114], ["👍", 65]], "Felipe": [["️", 20], ["❤", 12], ["😭", 10]], "Luan Wiebusch": [["🏼", 56], ["️", 42], ["👀", 33]], "Thales": [["😭", 19], ["😈", 11], ["🥵", 11]], "Marcos Souza": [["💀", 60], ["🏻", 17], ["👏", 7]], "Paula Beatriz": [["😂", 5]]}};
+
+function renderAll(stats) {
+  const talkers = stats.top_talkers.filter(p => p[1] >= 5);
+  const total = stats.total_messages;
+  const maxVal = talkers[0][1];
+  const colorsChart = ['#fbbf24','#94a3b8','#d97706','#ff6b9d','#c084fc','#22d3ee','#34d399','#f97316','#a78bfa','#fb923c','#2dd4bf','#f472b6','#e879f9','#38bdf8'];
+
+  // Hero
+  document.getElementById('hero').innerHTML = `
+    <div class="hero-card"><div class="number">${total.toLocaleString()}</div><div class="label">Mensagens</div><div class="sub">em ${stats.total_days} dias</div></div>
+    <div class="hero-card"><div class="number">${stats.total_participants}</div><div class="label">Participantes</div><div class="sub">amigos desocupados</div></div>
+    <div class="hero-card"><div class="number">${(stats.total_chars / 1e6).toFixed(1)}M</div><div class="label">Caracteres</div><div class="sub">quase um livro</div></div>
+    <div class="hero-card"><div class="number">${stats.total_media.toLocaleString()}</div><div class="label">Mídias</div><div class="sub">fotos, v\u00eddeos, \u00e1udios</div></div>
+    <div class="hero-card"><div class="number">${(total / stats.total_days).toFixed(1)}</div><div class="label">Mensagens/dia</div><div class="sub">obsessão coletiva</div></div>
+    <div class="hero-card"><div class="number">${stats.years_span}</div><div class="label">Anos de Bagun\u00e7a</div><div class="sub">desde nov/2022</div></div>
+  `;
+
+  // Ranking list
+  const funnyTitles = [
+    '👑 O Dono do Grupo','🥈 Vice-Fofoqueiro','🥉 Terceiro na Fila',
+    '📢 Berrador Oficial','💬 Ta sempre aqui','🔊 O Sem Vergonha',
+    '🗣️ Fala mas nao sabe','📱 Viciado assumido','🤫 Caladão Premium',
+    '👻 Existe mas nao fala','🪑 Só aparece pra janta','🧟 Lenda Urbana',
+    '💀 Ressucitou','🌌 O Espectral'
+  ];
+  
+  let rankHtml = '';
+  talkers.forEach(([name, count], i) => {
+    const pct = (count / total * 100).toFixed(1);
+    const w = (count/maxVal*100).toFixed(1);
+    const cls = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-n';
+    rankHtml += `
+      <li class="ranking-item">
+        <div class="rank-pos ${cls}">${i+1}</div>
+        <div class="rank-name">${name} <span style="font-size:0.6rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">${funnyTitles[i]||''}</span></div>
+        <div class="rank-value">${count.toLocaleString()}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${w}%"></div></div>
+        <span class="rank-badge">${pct}%</span>
+      </li>`;
+  });
+  document.getElementById('rankingList').innerHTML = rankHtml;
+
+  // Ranking chart
+  new Chart(document.getElementById('rankingChart'), {
+    type: 'bar',
+    data: {
+      labels: talkers.map(p => p[0]),
+      datasets: [{
+        label: 'Mensagens',
+        data: talkers.map(p => p[1]),
+        backgroundColor: colorsChart.slice(0, talkers.length).map(c => c + 'CC'),
+        borderColor: colorsChart.slice(0, talkers.length),
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#94a3b8' } },
+        y: { grid: { display: false }, ticks: { color: '#f1f5f9', font: { size: 10 } } }
+      }
+    }
+  });
+
+  // Day of week chart
+  const dias = stats.day_stats;
+  new Chart(document.getElementById('dayChart'), {
+    type: 'bar',
+    data: {
+      labels: dias.map(d => d[0]),
+      datasets: [{
+        label: 'Mensagens',
+        data: dias.map(d => d[1]),
+        backgroundColor: ['#ff6b9d88','#c084fc88','#22d3ee88','#34d39988','#fbbf2488','#f9731688','#a78bfa88'],
+        borderColor: ['#ff6b9d','#c084fc','#22d3ee','#34d399','#fbbf24','#f97316','#a78bfa'],
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#94a3b8' } },
+        x: { grid: { display: false }, ticks: { color: '#f1f5f9' } }
+      }
+    }
+  });
+
+  // Hour chart
+  const hours = stats.hours_activity;
+  const hourLabels = hours.map((_, i) => String(i).padStart(2,'0')+'h');
+  new Chart(document.getElementById('hourChart'), {
+    type: 'line',
+    data: {
+      labels: hourLabels,
+      datasets: [{
+        label: 'Mensagens',
+        data: hours,
+        borderColor: '#c084fc',
+        backgroundColor: function(ctx) {
+          if (!ctx.chart.chartArea) return 'rgba(192,132,252,0.2)';
+          const g = ctx.chart.ctx.createLinearGradient(0, ctx.chart.chartArea.top, 0, ctx.chart.chartArea.bottom);
+          g.addColorStop(0, 'rgba(192,132,252,0.3)');
+          g.addColorStop(1, 'rgba(192,132,252,0)');
+          return g;
+        },
+        fill: true,
+        tension: 0.3,
+        pointRadius: 2,
+        pointHoverRadius: 6,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#94a3b8' } },
+        x: { grid: { display: false }, ticks: { color: '#f1f5f9', font: { size: 9 } } }
+      }
+    }
+  });
+
+  // Monthly chart
+  const months = stats.month_labels;
+  const monthData = stats.month_values;
+  const monthNames = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  new Chart(document.getElementById('monthChart'), {
+    type: 'line',
+    data: {
+      labels: months.map(m => {
+        const [y, mo] = m.split('-');
+        return monthNames[parseInt(mo)-1] + '/' + y;
+      }),
+      datasets: [{
+        label: 'Mensagens',
+        data: monthData,
+        borderColor: '#ff6b9d',
+        backgroundColor: function(ctx) {
+          if (!ctx.chart.chartArea) return 'rgba(255,107,157,0.2)';
+          const g = ctx.chart.ctx.createLinearGradient(0, ctx.chart.chartArea.top, 0, ctx.chart.chartArea.bottom);
+          g.addColorStop(0, 'rgba(255,107,157,0.25)');
+          g.addColorStop(1, 'rgba(255,107,157,0)');
+          return g;
+        },
+        fill: true,
+        tension: 0.2,
+        pointRadius: 2,
+        pointHoverRadius: 6,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#94a3b8' } },
+        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: 20 } }
+      }
+    }
+  });
+
+  // Word cloud
+  const words = stats.top_words || [];
+  const maxW = words.length > 0 ? words[0][1] : 1;
+  const cloudEl = document.getElementById('wordCloud');
+  const wcColors = ['#ff6b9d','#c084fc','#22d3ee','#34d399','#fbbf24','#f97316','#a78bfa','#fb923c','#2dd4bf','#f472b6'];
+  words.forEach(([word, count]) => {
+    const size = 0.7 + (count / maxW) * 2.2;
+    const span = document.createElement('span');
+    span.textContent = word;
+    span.style.fontSize = size + 'rem';
+    span.style.fontWeight = count > maxW * 0.5 ? '700' : '400';
+    span.style.color = wcColors[Math.floor(Math.random() * wcColors.length)];
+    cloudEl.appendChild(span);
+  });
+
+  // Fun facts
+  const funFacts = document.getElementById('funFacts');
+  const activeDay = stats.most_active_day;
+  const activeDate = new Date(activeDay[0] + 'T12:00:00');
+  const activeDayFormatted = activeDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const topPct = (talkers[0][1] / total * 100).toFixed(1);
+  const weekendPct = (stats.weekend_count / total * 100).toFixed(1);
+  const avgChars = (stats.total_chars / total).toFixed(1);
+  const mediaTop = stats.media_ranking[0];
+  const lateKing = stats.late_night[0];
+  const spamKing = stats.consecutive_spam[0];
+  
+  let maxMonthIdx = 0;
+  for (let i = 1; i < monthData.length; i++) {
+    if (monthData[i] > monthData[maxMonthIdx]) maxMonthIdx = i;
+  }
+  const [yMax, moMax] = months[maxMonthIdx].split('-');
+
+  funFacts.innerHTML = `
+    <div class="fun-fact">
+      <div class="icon">🔥</div>
+      <span class="highlight">${activeDay[1].toLocaleString()}</span>
+      <p>mensagens em um unico dia:<br><strong>${activeDayFormatted}</strong><br>O dia que o Cabare perdeu a linha 👀</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">🗣️</div>
+      <span class="highlight">${topPct}%</span>
+      <p>do grupo so eh <strong>${talkers[0][0]}</strong> falando<br>O resto paga de ouvinte</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">📊</div>
+      <span class="highlight">${(total / stats.total_days).toFixed(1)}</span>
+      <p>mensagens por dia (m\u00e9dia)<br>Uma a cada ${(1440/(total/stats.total_days)).toFixed(1)} minutos<br>24h por dia, 7 dias por semana 🤯</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">📸</div>
+      <span class="highlight">${stats.total_media.toLocaleString()}</span>
+      <p>midias enviadas<br>Sendo <strong>${mediaTop[0]}</strong> o maior lorpa<br>com ${mediaTop[1]} midias 🫡</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">🌙</div>
+      <span class="highlight">${lateKing[1].toLocaleString()}</span>
+      <p>mensagens de madrugada do <strong>${lateKing[0]}</strong><br>O cara nao dorme, so troca ideia 🦉</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">⚡</div>
+      <span class="highlight">${weekendPct}%</span>
+      <p>das mensagens sao no fim de semana<br>O Cabare eh ponto facultativo<br>todo santo dia 🍻</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">📏</div>
+      <span class="highlight">${avgChars}</span>
+      <p>caracteres por mensagem em media<br>Ninguem manda "sim", o povo escreve<br>textao ate pra marcar rolé</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">🗓️</div>
+      <span class="highlight">${monthNames[parseInt(moMax)-1]}/${yMax}</span>
+      <p>foi o mes mais cabare de todos<br>${monthData[maxMonthIdx].toLocaleString()} mensagens<br>Alguem tava de ferias ou terminando 📈</p>
+    </div>
+    <div class="fun-fact">
+      <div class="icon">📱</div>
+      <span class="highlight">${talkers.length}</span>
+      <p>pessoas realmente ativas<br>Os outros ${stats.total_participants - talkers.length} tao no grupo<br>mas sao assinantes do silencio 🤫</p>
+    </div>
+  `;
+
+  // Most active day detail
+  document.getElementById('mostActiveDay').innerHTML = `
+    <div style="font-size:3rem;font-weight:900;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">${activeDay[1].toLocaleString()}</div>
+    <div style="font-size:1rem;color:var(--text2);margin-top:4px;">mensagens em <strong style="color:var(--text);">${activeDayFormatted}</strong></div>
+    <div style="font-size:0.85rem;color:var(--text2);margin-top:4px;">Media de <strong style="color:var(--accent3);">${(activeDay[1]/24).toFixed(0)}</strong> mensagens por hora</div>
+    <div style="font-size:0.75rem;color:var(--text2);margin-top:8px;">Sim, foi mais de um WhatsApp por minuto. O cabare tava a milhao 🚀</div>
+  `;
+
+  // Helper: render ranking lists
+  function renderRankList(id, data, suffix, limit) {
+    limit = limit || 10;
+    suffix = suffix || 'msgs';
+    const el = document.getElementById(id);
+    if (!data || data.length === 0) {
+      el.innerHTML = '<li class="ranking-item" style="color:var(--text2);font-size:0.85rem;">Sem dados disponiveis</li>';
+      return;
+    }
+    const max = data[0][1];
+    let html = '';
+    data.slice(0, limit).forEach(([name, val], i) => {
+      const w = (val / max * 100).toFixed(1);
+      const cc = i < 3 ? ['#fbbf24','#94a3b8','#d97706'][i] : colorsChart[i % colorsChart.length];
+      html += '<li class="ranking-item">' +
+        '<div class="rank-pos ' + (i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n') + '">' + (i+1) + '</div>' +
+        '<div class="rank-name">' + name + '</div>' +
+        '<div class="rank-value">' + val.toLocaleString() + ' ' + suffix + '</div>' +
+        '<div class="rank-bar-wrap"><div class="rank-bar" style="width:' + w + '%;background:' + cc + ';"></div></div></li>';
+    });
+    el.innerHTML = html;
+  }
+
+  renderRankList('mediaList', stats.media_ranking, 'midias');
+  renderRankList('lateList', stats.late_night, 'msgs');
+  renderRankList('spamList', stats.consecutive_spam, 'seguidas');
+  renderRankList('firstList', stats.first_to_speak, 'dias');
+  renderRankList('lastList', stats.last_to_speak, 'dias');
+  renderRankList('convStartList', stats.conversation_starter, 'vezes');
+
+  // Message length
+  const lengthEl = document.getElementById('lengthList');
+  const lengths = stats.avg_length || [];
+  if (lengths.length > 0) {
+    const maxL = lengths[0][1];
+    let html = '';
+    lengths.slice(0, 10).forEach(([name, val], i) => {
+      const w = (val / maxL * 100).toFixed(1);
+      html += '<li class="ranking-item">' +
+        '<div class="rank-pos ' + (i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n') + '">' + (i+1) + '</div>' +
+        '<div class="rank-name">' + name + '</div>' +
+        '<div class="rank-value">' + val + ' chars</div>' +
+        '<div class="rank-bar-wrap"><div class="rank-bar" style="width:' + w + '%;"></div></div></li>';
+    });
+    lengthEl.innerHTML = html;
+  }
+}
+
+try {
+  renderAll(STATS);
+} catch(e) {
+  document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#f87171;font-family:sans-serif;font-size:1.2rem;">❌ Erro ao renderizar: ' + e.message + '</div>';
+}
+</script>
+</body>
+</html>
