@@ -1,0 +1,12 @@
+{
+  "name": "cabare-analytics",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node api/dev-server.js",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "express": "^4.22.2"
+  }
+}

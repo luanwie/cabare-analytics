@@ -267,6 +267,144 @@
     .hero-card .number { font-size: 1.3rem; }
     .container { padding: 0 12px 40px; }
   }
+
+  /* ─── QA Widget ─────────────────────────────────── */
+  .qa-toggle {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg, #ff6b9d, #c084fc);
+    color: #fff;
+    font-size: 1.6rem;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(192,132,252,.4);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .qa-toggle:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(192,132,252,.6); }
+  
+  .qa-modal {
+    position: fixed;
+    bottom: 96px;
+    right: 24px;
+    width: 380px;
+    max-height: 540px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 16px;
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 8px 40px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  .qa-modal.open { display: flex; }
+  
+  .qa-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, rgba(255,107,157,.15), rgba(192,132,252,.15));
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .qa-header h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .qa-header .close-btn {
+    background: none; border: none; color: var(--text2); font-size: 1.3rem;
+    cursor: pointer; padding: 0 4px; line-height: 1;
+  }
+  .qa-header .close-btn:hover { color: var(--text); }
+  
+  .qa-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 200px;
+    max-height: 360px;
+  }
+  
+  .qa-msg {
+    padding: 12px 14px;
+    border-radius: 12px;
+    max-width: 88%;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .qa-msg.user {
+    background: linear-gradient(135deg, #ff6b9d33, #c084fc33);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    color: var(--text);
+  }
+  .qa-msg.bot {
+    background: var(--surface2);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    color: var(--text2);
+  }
+  .qa-msg.bot strong { color: var(--accent2); }
+  .qa-msg .time { font-size: 0.65rem; color: var(--text2); opacity: .5; margin-top: 6px; display: block; }
+  .qa-msg .remaining-badge {
+    font-size: 0.65rem;
+    color: var(--accent3);
+    font-weight: 600;
+  }
+  
+  .qa-input-area {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,.06);
+    display: flex;
+    gap: 8px;
+  }
+  .qa-input-area input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 0.85rem;
+    outline: none;
+    font-family: inherit;
+  }
+  .qa-input-area input:focus { border-color: var(--accent2); }
+  .qa-input-area input::placeholder { color: var(--text2); opacity: .5; }
+  .qa-input-area button {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: opacity .2s;
+    font-family: inherit;
+  }
+  .qa-input-area button:disabled { opacity: .4; cursor: not-allowed; }
+  .qa-input-area button.loading { opacity: .7; }
+  
+  .qa-error {
+    font-size: 0.8rem;
+    color: #f87171;
+    padding: 8px 16px;
+    text-align: center;
+  }
+  
+  @media (max-width: 480px) {
+    .qa-modal { width: calc(100vw - 32px); right: 16px; bottom: 88px; }
+  }
+
 </style>
 </head>
 <body>
@@ -689,5 +827,123 @@ try {
   document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#f87171;font-family:sans-serif;font-size:1.2rem;">❌ Erro ao renderizar: ' + e.message + '</div>';
 }
 </script>
+
+<!-- QA Widget -->
+<button class="qa-toggle" id="qaToggle" title="Pergunte sobre o grupo">🤖</button>
+
+<div class="qa-modal" id="qaModal">
+  <div class="qa-header">
+    <h3>🤖 Pergunte ao Cabaré IA</h3>
+    <button class="close-btn" id="qaClose">✕</button>
+  </div>
+  <div class="qa-messages" id="qaMessages">
+    <div class="qa-msg bot">
+      👋 Fala galera! Pergunta qualquer coisa sobre as conversas do grupo.<br>
+      <small style="opacity:.6;">Ex: "o que aconteceu no dia 28 de julho de 2025?"</small>
+      <span class="time">Cabaré IA</span>
+    </div>
+  </div>
+  <div class="qa-input-area">
+    <input type="text" id="qaInput" placeholder="Digite sua pergunta..." maxlength="500">
+    <button id="qaSend">Perguntar</button>
+  </div>
+</div>
+
+
+<script>
+// ─── QA Widget ──────────────────────────────────────────
+(function() {
+  const toggle = document.getElementById('qaToggle');
+  const modal = document.getElementById('qaModal');
+  const close = document.getElementById('qaClose');
+  const input = document.getElementById('qaInput');
+  const sendBtn = document.getElementById('qaSend');
+  const messages = document.getElementById('qaMessages');
+  
+  let remaining = 10;
+  
+  toggle.addEventListener('click', () => {
+    modal.classList.toggle('open');
+    if (modal.classList.contains('open')) input.focus();
+  });
+  
+  close.addEventListener('click', () => modal.classList.remove('open'));
+  
+  function addMessage(text, type, extra) {
+    const div = document.createElement('div');
+    div.className = 'qa-msg ' + type;
+    
+    // Process markdown-style bold
+    let content = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    content = content.replace(/\n/g, '<br>');
+    
+    div.innerHTML = content + '<span class="time">' + (extra || '') + '</span>';
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  
+  async function ask() {
+    const question = input.value.trim();
+    if (!question || question.length === 0) return;
+    
+    addMessage(question, 'user');
+    input.value = '';
+    sendBtn.disabled = true;
+    sendBtn.textContent = '...';
+    sendBtn.classList.add('loading');
+    
+    // Add thinking indicator
+    const thinking = document.createElement('div');
+    thinking.className = 'qa-msg bot';
+    thinking.innerHTML = '🤔 Pensando...<span class="time">Cabaré IA</span>';
+    messages.appendChild(thinking);
+    messages.scrollTop = messages.scrollHeight;
+    
+    try {
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question })
+      });
+      
+      // Remove thinking
+      thinking.remove();
+      
+      if (!res.ok) {
+        const err = await res.json();
+        addMessage('❌ ' + (err.error || 'Erro ao processar'), 'bot', 'Cabaré IA');
+        if (err.remaining !== undefined) remaining = err.remaining;
+        return;
+      }
+      
+      const data = await res.json();
+      remaining = data.remaining || 0;
+      const badge = remaining > 0 
+        ? 'Cabaré IA • <span class="remaining-badge">' + remaining + '/10 perguntas restantes</span>'
+        : 'Cabaré IA • <span class="remaining-badge" style="color:#f87171;">Limite atingido</span>';
+      addMessage(data.answer, 'bot', badge);
+      
+      if (remaining <= 0) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Limite';
+      }
+      
+    } catch(e) {
+      thinking.remove();
+      addMessage('❌ Erro de conexão. Tenta de novo!', 'bot', 'Cabaré IA');
+    } finally {
+      if (remaining > 0) {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Perguntar';
+        sendBtn.classList.remove('loading');
+      }
+    }
+  }
+  
+  sendBtn.addEventListener('click', ask);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+})();
+</script>
+
 </body>
 </html>
